@@ -126,7 +126,7 @@ class Transaction
         {
             # Safety check, should not happen if there were no errors
             $errMsg = "Transaction number of results [" . count($results) . "] does not equal "
-                    . "the number of queries [" . count($this->m_queries) . "] so rolling back.";
+                . "the number of queries [" . count($this->m_queries) . "] so rolling back.";
 
             print $errMsg . PHP_EOL;
 
@@ -174,6 +174,29 @@ class Transaction
     public function wasSuccessful() : bool
     {
         return ($this->m_status === TransactionStatus::SUCCEEDED);
+    }
+
+
+    /**
+     * Get the MySQL error number from the last query attempt.
+     * Useful for identifying specific failure types, e.g. 1062 for duplicate key violations.
+     * Should be called immediately after wasSuccessful() returns false.
+     * @return int - the MySQL error number, or 0 if no error.
+     */
+    public function getLastErrno() : int
+    {
+        return $this->m_connection->errno;
+    }
+
+
+    /**
+     * Get the MySQL error message from the last query attempt.
+     * Should be called immediately after wasSuccessful() returns false.
+     * @return string - the MySQL error message, or empty string if no error.
+     */
+    public function getLastError() : string
+    {
+        return $this->m_connection->error;
     }
 
 
